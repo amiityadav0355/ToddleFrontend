@@ -1,16 +1,35 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const ModuleModal = ({ isOpen, onClose, onSave, module = null }) => {
-  const [moduleName, setModuleName] = useState(module ? module.name : '');
+  const [moduleName, setModuleName] = useState('');
+  const [error, setError] = useState('');
+
+  // Use useEffect to set initial state when the modal is opened for editing
+  useEffect(() => {
+    if (module) {
+      setModuleName(module.name);
+    } else {
+      setModuleName('');
+    }
+    setError(''); // Clear error on open
+  }, [module, isOpen]);
 
   const handleSubmit = e => {
     e.preventDefault();
+
+    if (!moduleName.trim()) {
+      setError('Module name cannot be empty.');
+      return; // Stop the function if the name is empty
+    }
 
     onSave({
       id: module ? module.id : Date.now().toString(),
       name: moduleName.trim(),
     });
+    
+    // Reset state and close modal on successful save
     setModuleName('');
+    onClose();
   };
 
   if (!isOpen) return null;
@@ -26,6 +45,7 @@ const ModuleModal = ({ isOpen, onClose, onSave, module = null }) => {
         </div>
         <form onSubmit={handleSubmit}>
           <div className="modal-body">
+            {error && <p className="error-message">{error}</p>}
             <div className="form-group">
               <label htmlFor="module-name">Module name</label>
               <input
@@ -43,7 +63,11 @@ const ModuleModal = ({ isOpen, onClose, onSave, module = null }) => {
             <button type="button" className="btn-cancel" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn-create">
+            <button
+              type="submit"
+              className="btn-create"
+              disabled={!moduleName.trim()} // Disable the button when the input is empty
+            >
               {module ? 'Save changes' : 'Create'}
             </button>
           </div>

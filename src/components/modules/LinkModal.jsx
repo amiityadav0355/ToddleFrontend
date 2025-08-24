@@ -1,21 +1,51 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-const LinkModal = ({ isOpen, onClose, onSave, moduleId }) => {
+const LinkModal = ({ isOpen, onClose, onSave, moduleId, itemToEdit }) => {
   const [linkTitle, setLinkTitle] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (itemToEdit) {
+      setLinkTitle(itemToEdit.title);
+      setLinkUrl(itemToEdit.url);
+    } else {
+      setLinkTitle('');
+      setLinkUrl('');
+    }
+    setError('');
+  }, [itemToEdit]);
+
+  const isValidUrl = urlString => {
+    try {
+      return Boolean(new URL(urlString));
+    } catch (e) {
+      return false;
+    }
+  };
 
   const handleSubmit = e => {
     e.preventDefault();
 
+    if (!linkTitle.trim()) {
+      setError('Link title cannot be empty.');
+      return;
+    }
+
+    if (!isValidUrl(linkUrl.trim())) {
+      setError('Please enter a valid URL.');
+      return;
+    }
+
     onSave({
-      id: Date.now().toString(),
+      id: itemToEdit ? itemToEdit.id : Date.now().toString(),
       moduleId,
       type: 'link',
       title: linkTitle.trim(),
       url: linkUrl.trim(),
     });
-    setLinkTitle('');
-    setLinkUrl('');
+
+    onClose();
   };
 
   if (!isOpen) return null;
@@ -24,13 +54,14 @@ const LinkModal = ({ isOpen, onClose, onSave, moduleId }) => {
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>Add a link</h2>
+          <h2>{itemToEdit ? 'Edit link' : 'Add a link'}</h2>
           <button className="modal-close" onClick={onClose}>
             ×
           </button>
         </div>
         <form onSubmit={handleSubmit}>
           <div className="modal-body">
+            {error && <p className="error-error">{error}</p>}
             <div className="form-group">
               <label htmlFor="link-title">Link title</label>
               <input
@@ -62,9 +93,8 @@ const LinkModal = ({ isOpen, onClose, onSave, moduleId }) => {
             <button
               type="submit"
               className="btn-create"
-              disabled={!linkTitle.trim() || !linkUrl.trim()}
             >
-              Add link
+              {itemToEdit ? 'Save changes' : 'Add link'}
             </button>
           </div>
         </form>

@@ -1,70 +1,33 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 
-const Header = ({ onAddClick }) => {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const dropdownRef = useRef(null);
+const Header = ({ onAddClick, onSearch }) => {
+  const [inputValue, setInputValue] = useState('');
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = event => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsDropdownOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [dropdownRef]);
-
-  const handleAddClick = () => {
-    setIsDropdownOpen(!isDropdownOpen);
-  };
-
-  const handleCreateModule = () => {
-    onAddClick('module');
-    setIsDropdownOpen(false);
-  };
-
-  const handleAddLink = () => {
-    setIsDropdownOpen(false);
-  };
-
-  const handleUpload = () => {
-    setIsDropdownOpen(false);
+  const handleSearchChange = (e) => {
+    setInputValue(e.target.value);
+    onSearch(e.target.value);
   };
 
   return (
-    <div className="header">
-      <h1 className="header-title">Course builder</h1>
-      <div className="header-right">
-        <div className="search-container">
-          <input type="text" placeholder="Search..." className="search-input" />
-        </div>
-        <div className="dropdown-container" ref={dropdownRef}>
-          <button className="add-button" onClick={handleAddClick}>
-            Add
-          </button>
-          {isDropdownOpen && (
-            <div className="dropdown-menu">
-              <button className="dropdown-item" onClick={handleCreateModule}>
-                <span className="item-icon">📄</span>
-                Create module
-              </button>
-              <button className="dropdown-item" onClick={handleAddLink}>
-                <span className="item-icon">🔗</span>
-                Add a link
-              </button>
-              <button className="dropdown-item" onClick={handleUpload}>
-                <span className="item-icon">⬆️</span>
-                Upload
-              </button>
-            </div>
-          )}
-        </div>
+    <header className="header">
+      <div className="header-logo">
+        <h1>Course Builder</h1>
       </div>
-    </div>
+      <div className="header-actions">
+        <div className="search-container">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Search..."
+            value={inputValue}
+            onChange={handleSearchChange}
+          />
+        </div>
+        <button className="btn-add-module" onClick={() => onAddClick('module')}>
+          Add a module
+        </button>
+      </div>
+    </header>
   );
 };
 
